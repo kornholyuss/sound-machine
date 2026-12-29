@@ -3,8 +3,8 @@
 White noise and nature sounds for Android. Everything is generated on the device in real time, so there are no audio files and nothing loops.
 
 <p>
-  <img src="docs/app.png" width="260" alt="Main screen">
-  <img src="docs/widget.png" width="420" alt="Home screen widget">
+  <img src="docs/app.png" width="240" alt="Main screen">
+  <img src="docs/widget.png" width="380" alt="Home screen widget">
 </p>
 
 ## Features
