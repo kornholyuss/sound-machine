@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sound Machine</string>
+
+    <string name="white">White noise</string>
+    <string name="pink">Pink noise</string>
+    <string name="brown">Brown noise</string>
+    <string name="fan">Fan</string>
+    <string name="rain">Rain</string>
+    <string name="storm">Thunder</string>
+    <string name="ocean">Ocean</string>
+    <string name="stream">Stream</string>
+    <string name="wind">Wind</string>
+    <string name="crickets">Crickets</string>
+    <string name="heartbeat">Heartbeat</string>
+    <string name="shush">Shush</string>
+
+    <string name="play">Play</string>
+    <string name="stop">Stop</string>
+    <string name="volume">Volume</string>
+    <string name="notification_channel">Now playing</string>
+
+    <string name="status_ready">Ready to play</string>
+    <string name="status_ready_timer">Ready, %s timer</string>
+    <string name="status_playing">Plays until you stop it</string>
+    <string name="status_stops_at">Stops at %s</string>
+
+    <string name="timer">Timer</string>
+    <string name="timer_change">Change timer</string>
+    <string name="timer_action">Timer: %s</string>
+    <string name="timer_off">Off</string>
+    <string name="timer_off_description">Timer off</string>
+    <string name="timer_minutes">%dm</string>
+    <string name="timer_hours">%dh</string>
+    <plurals name="stop_after_minutes">
+        <item quantity="one">Stop after %d minute</item>
+        <item quantity="other">Stop after %d minutes</item>
+    </plurals>
+    <plurals name="stop_after_hours">
+        <item quantity="one">Stop after %d hour</item>
+        <item quantity="other">Stop after %d hours</item>
+    </plurals>
+</resources>
