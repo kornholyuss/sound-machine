@@ -13,26 +13,43 @@ import home.soundmachine.Dsp.StateVariableFilter;
 final class Voices {
     private Voices() {}
 
-    /** White noise with the top end rolled off. */
+    /** Two gentle low-pass stages that take the hiss out of a noise. */
+    private static final class Rolloff {
+        private final LowPass lowPass1;
+        private final LowPass lowPass2;
+
+        Rolloff(float hz1, float hz2) {
+            lowPass1 = new LowPass(hz1);
+            lowPass2 = new LowPass(hz2);
+        }
+
+        float next(float x) {
+            return lowPass2.next(lowPass1.next(x));
+        }
+    }
+
+    /** White noise with the top end rolled off. Unfiltered, it is harsh on phone speakers. */
     static final class White extends Voice {
-        private final LowPass lowPassLeft = new LowPass(9000);
-        private final LowPass lowPassRight = new LowPass(9000);
+        private final Rolloff rolloffLeft = new Rolloff(1500, 5000);
+        private final Rolloff rolloffRight = new Rolloff(1500, 5000);
 
         @Override
         void next() {
-            left = lowPassLeft.next(noise());
-            right = lowPassRight.next(noise());
+            left = rolloffLeft.next(noise());
+            right = rolloffRight.next(noise());
         }
     }
 
     static final class Pink extends Voice {
         private final PinkFilter pinkLeft = new PinkFilter();
         private final PinkFilter pinkRight = new PinkFilter();
+        private final Rolloff rolloffLeft = new Rolloff(3000, 5000);
+        private final Rolloff rolloffRight = new Rolloff(3000, 5000);
 
         @Override
         void next() {
-            left = pinkLeft.next(noise());
-            right = pinkRight.next(noise());
+            left = rolloffLeft.next(pinkLeft.next(noise()));
+            right = rolloffRight.next(pinkRight.next(noise()));
         }
     }
 
@@ -96,7 +113,7 @@ final class Voices {
         private static final class Wash {
             private final PinkFilter pink = new PinkFilter();
             private final HighPass highPass = new HighPass(260);
-            private final LowPass lowPass = new LowPass(4500);
+            private final LowPass lowPass = new LowPass(3500);
 
             float next(float noise) {
                 return lowPass.next(highPass.next(pink.next(noise)));
@@ -117,7 +134,7 @@ final class Voices {
             if (chance(420)) {
                 float size = random(0, 1);
                 drops.add(
-                        random(1400, 5500),
+                        random(1300, 4600),
                         random(.0015f, .005f),
                         0,
                         .60f * size * size * size,
@@ -393,11 +410,11 @@ final class Voices {
         }
 
         private final Cricket[] crickets = {
-            new Cricket(4180, .25f, .17f, .62f),
-            new Cricket(4420, .75f, .13f, .71f),
-            new Cricket(4040, .55f, .07f, .55f),
-            new Cricket(4650, .10f, .05f, .83f),
-            new Cricket(4310, .90f, .045f, .67f)
+            new Cricket(2930, .25f, .14f, .62f),
+            new Cricket(3100, .75f, .11f, .71f),
+            new Cricket(2830, .55f, .06f, .55f),
+            new Cricket(3260, .10f, .04f, .83f),
+            new Cricket(3020, .90f, .035f, .67f)
         };
         private final PinkFilter pinkLeft = new PinkFilter();
         private final PinkFilter pinkRight = new PinkFilter();
@@ -464,8 +481,10 @@ final class Voices {
 
     /** A repeated "shh" at the pace of slow breathing. */
     static final class Shush extends Voice {
-        private final StateVariableFilter breathLeft = new StateVariableFilter(2600, .8f);
-        private final StateVariableFilter breathRight = new StateVariableFilter(2600, .8f);
+        private final StateVariableFilter breathLeft = new StateVariableFilter(1700, .8f);
+        private final StateVariableFilter breathRight = new StateVariableFilter(1700, .8f);
+        private final LowPass lowPassLeft = new LowPass(4000);
+        private final LowPass lowPassRight = new LowPass(4000);
         private float time;
         private float interval = 1.7f;
         private float strength = 1;
@@ -483,7 +502,7 @@ final class Voices {
             if (samples++ % CONTROL_INTERVAL == 0) {
                 float envelope = smoothstep(time / .16f) * (1 - smoothstep((time - .55f) / .60f));
                 volume = .05f + strength * envelope;
-                float center = 2900 - 700 * Math.min(1, time);
+                float center = 1900 - 500 * Math.min(1, time);
                 breathLeft.tune(center, .8f);
                 breathRight.tune(center, .8f);
             }
@@ -491,8 +510,8 @@ final class Voices {
             float shared = noise();
             breathLeft.next(shared + .4f * noise());
             breathRight.next(shared + .4f * noise());
-            left = volume * breathLeft.band;
-            right = volume * breathRight.band;
+            left = volume * lowPassLeft.next(breathLeft.band);
+            right = volume * lowPassRight.next(breathRight.band);
         }
     }
 }
