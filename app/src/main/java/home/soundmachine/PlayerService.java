@@ -252,6 +252,8 @@ public final class PlayerService extends Service {
         focusRequest =
                 new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
                         .setAudioAttributes(AUDIO_ATTRIBUTES)
+                        // Stops the system from turning the sound down for every notification.
+                        .setWillPauseWhenDucked(true)
                         .setOnAudioFocusChangeListener(this::onAudioFocusChange, mainHandler)
                         .build();
 
@@ -343,6 +345,7 @@ public final class PlayerService extends Service {
         playing = preferences.getBoolean(KEY_PLAYING, false) && !expired;
     }
 
+    /** Pauses for calls and alarms, but plays on through short sounds like notifications. */
     private void onAudioFocusChange(int change) {
         if (change == AudioManager.AUDIOFOCUS_LOSS) {
             stop();
